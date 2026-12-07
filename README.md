@@ -2,6 +2,8 @@
 
 *Marketing Planning & Coordination Agent* — plugin Claude Code, tiếng Việt, xây theo phương pháp Fullstack Marketing T12/26 (Buổi 5).
 
+Dùng ở **Buổi 5** (điều phối vận hành) và nối sang **Buổi 6** (đo lường, Dashboard, cải tiến): xem `references/buoi-6.md`.
+
 Giúp Fullstack Marketer, Marketing Manager/Team Leader, chủ SME/Startup: **chuyển Marketing Plan thành kế hoạch thực thi → phân rã và giao việc → theo dõi → điều phối điểm nghẽn → báo cáo vận hành và Marketing → cập nhật kế hoạch có lưu lịch sử.**
 Không phải hệ thống Project Management phức tạp: 6 tab Google Sheets, 6 trạng thái, một nguồn Task duy nhất.
 
@@ -40,6 +42,8 @@ Mở phiên Claude Code **mới** trong thư mục làm việc của dự án, g
 | `/dieu-phoi:cap-nhat-ke-hoach` | Replanning (dời hạn, đổi người, tạm dừng…) |
 | `/dieu-phoi:nhan-bao-cao` | Nhận dữ liệu từ Agent Research/Content/Ads |
 | `/dieu-phoi:duyet` | Duyệt/từ chối đề xuất |
+| `/dieu-phoi:cai-tien` | Quyết định cải tiến đã duyệt → Task hành động + Task đánh giá lại KPI (Buổi 6) |
+| `/dieu-phoi:xuat-du-lieu` | Bảng phẳng chỉ đọc cho Dashboard Marketing (Buổi 6) |
 
 ## Dữ liệu: 6 tab, liên kết bằng ID thống nhất
 `Project ID` → `Campaign ID` → `Activity ID` (Tab 01) → `Task ID` (Tab 02, cột Dependency trỏ Task ID khác) → `Employee ID`/tên (Tab 03) → Tab 04 suy ra từ Tab 02 → Tab 05 nhận báo cáo (khớp Project/Campaign/Task ID) → Tab 06 ghi mọi thay đổi theo Task ID.
@@ -47,7 +51,7 @@ Mở phiên Claude Code **mới** trong thư mục làm việc của dự án, g
 | Tab | Nội dung |
 | --- | --- |
 | 01 KẾ HOẠCH THỰC THI | Hoạt động, đầu ra, thời hạn, nhóm phụ trách |
-| 02 TASK MANAGEMENT | Task đủ 16 trường theo yêu cầu + Mô tả, Đầu vào, Lý do bị chặn, Xác nhận bởi/Ngày, Loại dữ liệu |
+| 02 TASK MANAGEMENT | Task đủ 16 trường theo yêu cầu + Mô tả, Đầu vào, Lý do bị chặn, Xác nhận bởi/Ngày, Mã quyết định, Ngày đánh giá lại, Loại dữ liệu |
 | 03 NHÂN SỰ & NGUỒN LỰC | Nhân sự, năng lực, khối lượng, số Task đang phụ trách (tự tính) |
 | 04 TIẾN ĐỘ | Theo tổng/nhân sự/nhóm/chiến dịch (tự tính, không nhập tay) |
 | 05 BÁO CÁO MARKETING | Dữ liệu từ 3 Agent chuyên môn |
@@ -83,14 +87,14 @@ Bộ mẫu ở `templates/demo/rbl-watch/` (9 Task, 6 hoạt động, 5 nhân s�
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-29 kiểm thử theo 13 tình huống Buổi 5 (nhận mục tiêu, Research/Content/Media Plan, Execution Plan, phân rã và giao Task, theo dõi sản xuất, phân phối, trạng thái Ads, Inbox và đơn, Task bị chặn, báo cáo tuần, replanning) + lưu trạng thái qua nhiều phiên (mỗi lệnh là một tiến trình) + không hard-code case. Chi tiết: `tests/README.md`.
+33 kiểm thử theo 13 tình huống Buổi 5 (nhận mục tiêu, Research/Content/Media Plan, Execution Plan, phân rã và giao Task, theo dõi sản xuất, phân phối, trạng thái Ads, Inbox và đơn, Task bị chặn, báo cáo tuần, replanning) + lưu trạng thái qua nhiều phiên (mỗi lệnh là một tiến trình) + không hard-code case + tích hợp Buổi 6 (xuất Dashboard, KPI, cải tiến). Chi tiết: `tests/README.md`.
 
 ## Cấu trúc
 ```
 .claude-plugin/   plugin.json, marketplace.json
-skills/           12 lệnh /dieu-phoi:*
+skills/           14 lệnh /dieu-phoi:*
 scripts/dp.py     lõi dữ liệu (Python stdlib)
-references/       quy-tac, phoi-hop, google-sheets
+references/       quy-tac, phoi-hop, google-sheets, buoi-6
 templates/        demo/rbl-watch, lich-bao-cao.md, mau-goi-bao-cao.json
 tests/            test_dp.py
 ```

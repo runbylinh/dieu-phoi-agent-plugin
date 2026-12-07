@@ -28,6 +28,8 @@ Có đề xuất chờ duyệt → nhắc trước tiên (đây là thứ đang 
 | Có thay đổi (dời hạn, đổi người, đổi mục tiêu) | `/dieu-phoi:cap-nhat-ke-hoach` |
 | Agent Research/Content/Ads gửi báo cáo | `/dieu-phoi:nhan-bao-cao` |
 | Quản lý duyệt/từ chối đề xuất | `/dieu-phoi:duyet` |
+| Quyết định cải tiến đã duyệt cần giao việc (Buổi 6) | `/dieu-phoi:cai-tien` |
+| Cấp dữ liệu công việc cho Dashboard (Buổi 6) | `/dieu-phoi:xuat-du-lieu` |
 
 ## Cuối phiên
 `dp.py ghi-phien "đã làm …; đang chờ …"` để phiên sau nối tiếp được.

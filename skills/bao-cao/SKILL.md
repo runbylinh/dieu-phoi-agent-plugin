@@ -16,7 +16,9 @@ argument-hint: "[ngày|tuần|tháng|vận hành|marketing]"
 | Hằng tháng | `dp.py bao-cao thang` | mức hoàn thành kế hoạch, kết quả Marketing, nguồn lực, vấn đề lặp lại, đề xuất điều chỉnh |
 | Vận hành | `dp.py bao-cao van-hanh` | A. báo cáo vận hành |
 | Marketing | `dp.py bao-cao marketing` | B. kế hoạch vs thực tế + dữ liệu Tab 05 + quyết định cần đưa ra |
-Thêm `--ghi` để lưu vào `bao-cao/<ngày>-<loại>.md`. Trước báo cáo tuần/tháng: `dp.py tien-do --ghi`.
+Thêm `--ghi` để lưu vào `bao-cao/Báo cáo <loại> – <kỳ>.md` (quy ước tên file của Buổi 6; người dùng đưa vào thư mục Drive "03. Dữ liệu & Báo cáo / KPI & Báo cáo hiệu quả"; Agent không tự tải lên Drive khi chưa được phép). Trước báo cáo tuần/tháng: `dp.py tien-do --ghi`.
+
+Báo cáo tuần/tháng/Marketing có bảng **KPI: kế hoạch – thực tế – chênh lệch** (`dp.py kpi`): chênh lệch chỉ tính khi có cả hai số cùng đơn vị, kỳ; thiếu thì ghi "chưa tính". Cần bảng phẳng cho Dashboard → `/dieu-phoi:xuat-du-lieu`.
 
 ## Bước 2 – Kiểm tra nguồn trước khi viết
 - Tab 05 trống/thiếu một Agent → ghi rõ "chưa nhận báo cáo của Agent …"; **không điền, không ước lượng**. Gợi ý `/dieu-phoi:nhan-bao-cao`.

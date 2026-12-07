@@ -279,7 +279,7 @@ class T08_12_PhanTichVaBaoCao(Base):
         self.assertIn("Mô phỏng", o)
         self.assertIn("Nguồn: Tab", o)
         self.assertNotIn("Ngân sách được duyệt", o)  # không có số → không bịa
-        self.assertTrue(os.path.isfile(os.path.join(self.ws, "bao-cao", HOM_NAY + "-tuan.md")))
+        self.assertTrue(os.path.isfile(os.path.join(self.ws, "bao-cao", "Báo cáo tuần – 14.12.2026.md")))
 
     def test_bao_cao_ngay_thang_van_hanh_marketing(self):
         self.assertIn("Việc bị chặn", self.run_ok("bao-cao", "ngay"))
@@ -389,6 +389,78 @@ class T14_LuuTrangThaiVaSheets(Base):
         self.assertIn("Chờ duyệt", e)
         self.assertEqual(self.task("RW-03")["Status"], "Bị chặn")
         self.assertEqual(self.task("RW-02")["Deadline"], "2026-12-14", "đề xuất lỗi thì không ghi một phần")
+
+
+class T16_Buoi6(Base):
+    def test_xuat_dashboard_bang_phang_va_nguon_trong(self):
+        o = self.run_ok("xuat-dashboard")
+        self.assertIn("7 bảng phẳng", o)
+        d = os.path.join(self.ws, "dashboard-data")
+        cv = list(csv.DictReader(open(os.path.join(d, "cong-viec.csv"), encoding="utf-8-sig")))
+        self.assertEqual(len(cv), 9)
+        r = {x["Task ID"]: x for x in cv}
+        self.assertEqual((r["RW-01"]["Quá hạn"], r["RW-01"]["Số ngày trễ"], r["RW-01"]["Task phía sau chưa xong"]), ("Có", "4", "8"))
+        self.assertEqual(r["RW-02"]["Quá hạn"], "Không")
+        # workspace trống: nguồn trống phải được đánh dấu, không phải số 0 lặng lẽ
+        ws2 = os.path.join(self.tmp, "ws2")
+        subprocess.run([sys.executable, DP, "--ws", ws2, "init"], check=True, capture_output=True)
+        o2 = subprocess.run([sys.executable, DP, "--ws", ws2, "--ngay", HOM_NAY, "xuat-dashboard"], capture_output=True, text=True, encoding="utf-8").stdout
+        self.assertIn("NGUỒN TRỐNG", o2)
+        ng = list(csv.DictReader(open(os.path.join(ws2, "dashboard-data", "nguon-va-ky.csv"), encoding="utf-8-sig")))
+        trong = {x["Bảng"] for x in ng if "NGUỒN TRỐNG" in x["Ghi chú"]}
+        self.assertTrue({"cong-viec.csv", "ke-hoach.csv", "bao-cao-agent.csv", "kpi.csv"} <= trong)
+
+    def test_kpi_chenh_lech_chi_khi_du_so(self):
+        o = self.run_ok("kpi")
+        self.assertIn("| Số video đã hoàn thiện | 3 | 1 | -2 | -67% |", o)
+        # chỉ số có thực tế nhưng không có kế hoạch → không tự tính
+        p = self.ghi_json("k.json", {"nguon": "Agent Quảng cáo", "loai": "Marketing KPI", "ky": "2026-W50", "items": [
+            {"project_id": "RW", "chi_so": "Chi phí/Inbox", "gia_tri": "32.000", "don_vi": "VND", "loai_du_lieu": "Thực tế"},
+            {"project_id": "RW", "chi_so": "Chi phí/Inbox", "gia_tri": "28.000", "don_vi": "VND", "loai_du_lieu": "Thực tế", "ghi_chu": "nguồn khác"}]})
+        self.run_ok("nhan-bao-cao", "--file", p)
+        o = self.run_ok("kpi")
+        self.assertIn("chưa tính (chưa có kế hoạch)", o)
+        self.assertEqual(o.count("Chi phí/Inbox"), 2, "hai nguồn/số khác nhau không được gộp")
+        # có kế hoạch kiểu VN '30.000' → tính đúng
+        p2 = self.ghi_json("k2.json", {"nguon": "Agent Quảng cáo", "loai": "Marketing KPI", "ky": "2026-W51", "items": [
+            {"project_id": "RW", "chi_so": "CPL", "gia_tri": "34.500", "muc_tieu": "30.000", "don_vi": "VND", "loai_du_lieu": "Thực tế"}]})
+        self.run_ok("nhan-bao-cao", "--file", p2)
+        self.assertIn("| CPL | 30.000 | 34.500 | +4500 | +15% |", self.run_ok("kpi"))
+        # báo cáo Marketing có bảng KPI
+        self.assertIn("kế hoạch – thực tế – chênh lệch", self.run_ok("bao-cao", "marketing"))
+
+    def cai_tien(self, **kw):
+        a = ["cai-tien", "--ma", "QD-01", "--van-de", "Nhiều Inbox hỏi hộp quà nhưng chưa chốt", "--bang-chung", "Bảng Inbox: nhóm câu hỏi hộp quà lặp lại",
+             "--gia-thuyet", "Trang sản phẩm chưa rõ hộp quà", "--hanh-dong", "Bổ sung ảnh và thông tin hộp quà đã xác minh",
+             "--kpi-kiem-tra", "Tỷ lệ Inbox đủ nhu cầu thành đơn", "--nguoi-duyet-qd", QL, "--trich-qd", "Duyệt cải tiến hộp quà",
+             "--task-id", "RW-10", "--project-id", "RW", "--ngay-danh-gia-lai", "2027-01-10", "--nguoi-phu-trach", "Nhân sự B (mô phỏng)"]
+        for k, v in kw.items():
+            k = k.replace("_", "-")
+            if v is None:
+                i = a.index("--" + k)
+                del a[i:i + 2]
+            else:
+                a += ["--" + k, v]
+        return a
+
+    def test_cai_tien_tao_task_va_danh_gia_lai(self):
+        o = self.run_ok(*self.cai_tien())
+        pid = self.de_xuat_id(o)
+        self.assertIn("07_Decision_Log", o)
+        self.assertIsNone(next((t for t in self.tab("02-task-management.csv") if t["Task ID"] == "RW-10"), None), "chưa duyệt thì chưa tạo")
+        self.duyet(pid)
+        t1, t2 = self.task("RW-10"), self.task("RW-10-DG")
+        self.assertEqual((t1["Status"], t1["Mã quyết định"], t1["Loại dữ liệu"]), ("Chưa làm", "QD-01", "Quyết định đã duyệt"))
+        self.assertIn("KPI kiểm tra lại: Tỷ lệ Inbox", t1["Completion Criteria"])
+        self.assertEqual((t2["Dependency"], t2["Deadline"], t2["Ngày đánh giá lại"]), ("RW-10", "2027-01-10", "2027-01-10"))
+        self.assertEqual(t1["Người duyệt"], QL)
+        # dùng lại cùng mã quyết định bị chặn
+        self.assertIn("không tạo trùng", self.run_err(*self.cai_tien(task_id="RW-11")))
+
+    def test_cai_tien_khong_tu_dat_ngay_va_thieu_bang_chung(self):
+        self.assertIn("không tự đặt", self.run_err(*self.cai_tien(ngay_danh_gia_lai=None)))
+        self.assertIn("--bang-chung", self.run_err(*self.cai_tien(bang_chung=None)))
+        self.assertIn("không tự tạo nhân sự", self.run_err("duyet", self.de_xuat_id(self.run_ok(*self.cai_tien(nguoi_phu_trach="Người lạ"))), "--nguoi-duyet", QL, "--trich", "ok"))
 
 
 class T15_KhongHardCode(unittest.TestCase):

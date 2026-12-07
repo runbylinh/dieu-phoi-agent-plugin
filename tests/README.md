@@ -16,5 +16,6 @@
 | 13. Cập nhật kế hoạch khi phát sinh | T13 |
 | Lưu trạng thái qua nhiều phiên, Sheets, không xoá | T14 |
 | Không hard-code case | T15 |
+| Tích hợp Buổi 6: xuất Dashboard, KPI, cải tiến | T16 |
 
 Kiểm tra chính xác: Task, Deadline (dời +7 ngày, Task không có hạn không bị đặt), Dependency (không tồn tại, vòng), báo cáo (nguồn, nhãn, không bịa số).

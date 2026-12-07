@@ -44,7 +44,8 @@ TABS = OrderedDict([
         "cot": ["Task ID", "Task Name", "Project ID", "Campaign ID", "Activity ID", "Nhóm công việc",
                 "Người phụ trách", "Người duyệt", "Priority", "Start Date", "Deadline", "Dependency",
                 "Status", "Output", "Completion Criteria", "Link tài liệu", "Updated At",
-                "Mô tả", "Đầu vào", "Lý do bị chặn", "Xác nhận bởi", "Ngày xác nhận", "Loại dữ liệu"],
+                "Mô tả", "Đầu vào", "Lý do bị chặn", "Xác nhận bởi", "Ngày xác nhận", "Mã quyết định",
+                "Ngày đánh giá lại", "Loại dữ liệu"],
         "sua_duoc": True}),
     ("nhan-su", {
         "file": "03-nhan-su-nguon-luc.csv", "ten": "03 NHÂN SỰ & NGUỒN LỰC", "khoa": "Employee ID",
@@ -820,7 +821,7 @@ def chuan_hoa_truong(tab, fields):
         if k not in cot:
             raise LoiDP("Trường '%s' không có ở tab %s. Hợp lệ: %s" % (k, TABS[tab]["ten"], ", ".join(cot)))
         v = (v or "").strip()
-        if k in ("Start Date", "Deadline", "Thời hạn", "Ngày xác nhận") and v:
+        if k in ("Start Date", "Deadline", "Thời hạn", "Ngày xác nhận", "Ngày đánh giá lại") and v:
             v = chuan_ngay(v)
         out[k] = v
     return out
@@ -1273,6 +1274,10 @@ def khoi_marketing(ws, today):
     return "\n".join(out)
 
 
+def khoi_kpi(ws, today):
+    return "### KPI: kế hoạch – thực tế – chênh lệch (Nguồn: Tab 05, do Agent chuyên môn gửi)\n" + in_kpi(ws)
+
+
 def khoi_ke_hoach_thuc_te(ws, today):
     kh, ts = ws.doc("ke-hoach"), ws.tasks()
     if not kh:
@@ -1305,6 +1310,13 @@ def khoi_quyet_dinh(ws, today):
     return "\n".join(out)
 
 
+def ten_file_bao_cao(loai, today):
+    """Quy ước tên file Buổi 6: 'Báo cáo <loại> – <kỳ>' (kỳ: DD.MM.YYYY, báo cáo tháng: MM.YYYY)."""
+    ten = {"ngay": "ngày", "tuan": "tuần", "thang": "tháng", "van-hanh": "vận hành", "marketing": "Marketing"}[loai]
+    ky = today.strftime("%m.%Y") if loai == "thang" else today.strftime("%d.%m.%Y")
+    return "Báo cáo %s – %s.md" % (ten, ky)
+
+
 def bao_cao(ws, loai, today):
     ws.can_ton_tai()
     hs = ws.ho_so()
@@ -1314,7 +1326,7 @@ def bao_cao(ws, loai, today):
     if loai == "van-hanh":
         return "\n".join([dau, khoi_van_hanh(ws, today)])
     if loai == "marketing":
-        return "\n".join([dau, khoi_ke_hoach_thuc_te(ws, today), "", khoi_marketing(ws, today), "", khoi_quyet_dinh(ws, today)])
+        return "\n".join([dau, khoi_ke_hoach_thuc_te(ws, today), "", khoi_kpi(ws, today), "", khoi_marketing(ws, today), "", khoi_quyet_dinh(ws, today)])
     ts = ws.tasks()
     r, nguoc = phan_loai_han(ws, today, 3 if loai == "ngay" else 7)
     if loai == "ngay":
@@ -1337,7 +1349,7 @@ def bao_cao(ws, loai, today):
         ut = [r_ for r_ in nghen][:5]
         out = [dau, "## 1. Tiến độ kế hoạch", khoi_ke_hoach_thuc_te(ws, today), "",
                "## 2. Task theo nhân sự và vấn đề phát sinh", khoi_van_hanh(ws, today), "",
-               "## 3. Kết quả Content/Ads nhận từ Agent chuyên môn", khoi_marketing(ws, today), "",
+               "## 3. Kết quả Content/Ads nhận từ Agent chuyên môn", khoi_kpi(ws, today), "", khoi_marketing(ws, today), "",
                "## 4. Việc ưu tiên tuần tiếp theo (đề xuất — cần quản lý duyệt)",
                "\n".join("%d. %s — %s (%s)" % (i, x["id"], x["tiep"], x["ten"]) for i, x in enumerate(ut, 1)) or "_Chưa có._", "",
                "## 5. Quyết định cần quản lý", khoi_quyet_dinh(ws, today)]
@@ -1356,7 +1368,7 @@ def bao_cao(ws, loai, today):
     lap2 = [(k, v) for k, v in doi_han.items() if v >= 2]
     lam_moi_nhan_su(ws)
     out = [dau, "## 1. Mức độ hoàn thành kế hoạch", khoi_ke_hoach_thuc_te(ws, today), "",
-           "## 2. Kết quả Marketing", khoi_marketing(ws, today), "",
+           "## 2. Kết quả Marketing", khoi_kpi(ws, today), "", khoi_marketing(ws, today), "",
            "## 3. Nguồn lực sử dụng (Tab 03)",
            bang_md(["Nhân sự", "Vai trò", "Task mở", "Khối lượng khai báo"], [[r["Tên nhân sự"], r["Vai trò"], r["Số Task đang phụ trách"], r["Khối lượng công việc"] or "chưa khai báo"] for r in ws.doc("nhan-su")]), "",
            "## 4. Vấn đề lặp lại (Nguồn: Tab 06)",
@@ -1365,6 +1377,167 @@ def bao_cao(ws, loai, today):
            "## 5. Đề xuất điều chỉnh (đề xuất — cần quản lý duyệt)", in_dieu_phoi(ws, today).split("\n", 3)[-1], "",
            "## 6. Quyết định cần quản lý", khoi_quyet_dinh(ws, today)]
     return "\n".join(out)
+
+
+# --------------------------------------------------------------------------------------
+# KPI Kế hoạch – Thực tế – Chênh lệch (khớp bảng KPI tổng hợp của Buổi 6)
+# --------------------------------------------------------------------------------------
+def so(v):
+    """Chuyển chuỗi số kiểu VN/EN → float; không chắc chắn thì None (không đoán)."""
+    v = re.sub(r"[\s đ₫%]|VNĐ|vnd|VND", "", (v or ""), flags=re.I)
+    if not v:
+        return None
+    if re.fullmatch(r"-?\d{1,3}(\.\d{3})+", v):
+        v = v.replace(".", "")
+    elif re.fullmatch(r"-?\d{1,3}(,\d{3})+", v):
+        v = v.replace(",", "")
+    elif re.fullmatch(r"-?\d+,\d+", v):
+        v = v.replace(",", ".")
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+def dep_so(x):
+    return ("%d" % x) if abs(x - round(x)) < 1e-9 else ("%.2f" % x)
+
+
+def bang_kpi(ws):
+    """list dict: Chỉ số, Kế hoạch, Thực tế, Chênh lệch, % so với KH, Nguồn, Kỳ đo, Đơn vị, Loại dữ liệu."""
+    rows = [r for r in ws.doc("bao-cao") if r["Chỉ số"]]
+    nhom = OrderedDict()
+    for r in rows:
+        nhom.setdefault((r["Chỉ số"], r["Đơn vị"], r["Kỳ dữ liệu"]), []).append(r)
+    out = []
+    for (cs, dv, ky), rs in nhom.items():
+        mt = list(OrderedDict.fromkeys(r["Giá trị mục tiêu"] for r in rs if r["Giá trị mục tiêu"]))
+        thuc = [r for r in rs if r["Giá trị"]]
+        if not thuc:
+            out.append({"Chỉ số": cs, "Kế hoạch": mt[0] if len(mt) == 1 else "", "Thực tế": "chưa có", "Chênh lệch": "chưa tính",
+                        "% so với KH": "", "Nguồn": ", ".join(sorted({r["Nguồn"] for r in rs})), "Kỳ đo": ky, "Đơn vị": dv,
+                        "Loại dữ liệu": ", ".join(sorted({r["Loại dữ liệu"] for r in rs}))})
+            continue
+        for a in thuc:
+            kh = a["Giá trị mục tiêu"] or (mt[0] if len(mt) == 1 else "")
+            chenh, pct = "chưa tính", ""
+            if not kh:
+                chenh = "chưa tính (chưa có kế hoạch)" if not mt else "chưa tính (có nhiều mục tiêu khác nhau)"
+            else:
+                x, y = so(a["Giá trị"]), so(kh)
+                if x is None or y is None:
+                    chenh = "chưa tính (không phải số)"
+                else:
+                    chenh = ("%+g" % (x - y)) if abs((x - y) - round(x - y)) < 1e-9 else "%+.2f" % (x - y)
+                    pct = ("%+.0f%%" % (100 * (x - y) / y)) if y else ""
+            out.append({"Chỉ số": cs, "Kế hoạch": kh or "chưa có", "Thực tế": a["Giá trị"], "Chênh lệch": chenh, "% so với KH": pct,
+                        "Nguồn": a["Nguồn"], "Kỳ đo": ky, "Đơn vị": dv, "Loại dữ liệu": a["Loại dữ liệu"]})
+    return out
+
+
+def in_kpi(ws):
+    k = bang_kpi(ws)
+    if not k:
+        return "_Chưa có chỉ số KPI nào trong Tab 05 (Agent chuyên môn chưa gửi). Không tự tạo số._"
+    cols = ["Chỉ số", "Kế hoạch", "Thực tế", "Chênh lệch", "% so với KH", "Đơn vị", "Nguồn", "Kỳ đo", "Loại dữ liệu"]
+    return bang_md(cols, [[r[c] for c in cols] for r in k]) + \
+        "\n_Chênh lệch chỉ tính khi có cả kế hoạch và thực tế là số, cùng chỉ số, đơn vị, kỳ đo; không cộng gộp giữa các nguồn._"
+
+
+# --------------------------------------------------------------------------------------
+# Xuất dữ liệu cho Dashboard (Buổi 6) — bảng phẳng, chỉ đọc
+# --------------------------------------------------------------------------------------
+def viet_csv(path, cot, rows):
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cot, lineterminator="\n")
+        w.writeheader()
+        for r in rows:
+            w.writerow({c: r.get(c, "") for c in cot})
+
+
+def xuat_dashboard(ws, today, thu_muc=None):
+    out = thu_muc or ws.p("dashboard-data")
+    os.makedirs(out, exist_ok=True)
+    ts = ws.tasks()
+    tm = {t["Task ID"]: t for t in ts}
+    _, nguoc = do_thi(ts)
+    cv = []
+    for t in ts:
+        r = dict(t)
+        d = ngay(t["Deadline"])
+        r["Quá hạn"] = "Có" if qua_han(t, today) else "Không"
+        r["Số ngày trễ"] = str((today - d).days) if qua_han(t, today) else ""
+        r["Task phía sau chưa xong"] = str(len([x for x in phia_sau(t["Task ID"], nguoc) if tm[x]["Status"] not in DONE_LIKE]))
+        r["Tính đến ngày"] = today.isoformat()
+        cv.append(r)
+    cot_cv = TABS["task"]["cot"] + ["Quá hạn", "Số ngày trễ", "Task phía sau chưa xong", "Tính đến ngày"]
+    viet_csv(os.path.join(out, "cong-viec.csv"), cot_cv, cv)
+    td = tinh_tien_do(ws, today)
+    viet_csv(os.path.join(out, "tien-do.csv"), TABS["tien-do"]["cot"], td)
+    ng = phan_tich_nghen(ws, today)
+    viet_csv(os.path.join(out, "diem-nghen.csv"),
+             ["Task ID", "Trạng thái", "Vấn đề", "Task phía sau", "Số Task phía sau", "Deadline sớm nhất phía sau", "Việc tiếp theo", "Người cần xác nhận", "Đầu nguồn"],
+             [{"Task ID": r["id"], "Trạng thái": r["status"], "Vấn đề": r["van_de"], "Task phía sau": ", ".join(r["sau"]), "Số Task phía sau": r["so_sau"],
+               "Deadline sớm nhất phía sau": r["han_som_nhat"], "Việc tiếp theo": r["tiep"], "Người cần xác nhận": r["xac_nhan"], "Đầu nguồn": "Có" if r["dau_nguon"] else "Không"} for r in ng])
+    kt = kiem_tra(ws, today)
+    viet_csv(os.path.join(out, "kiem-tra-du-lieu.csv"), ["Mức", "Mã", "Đối tượng", "Mô tả"],
+             [dict(zip(["Mức", "Mã", "Đối tượng", "Mô tả"], x)) for x in kt])
+    viet_csv(os.path.join(out, "ke-hoach.csv"), TABS["ke-hoach"]["cot"], ws.doc("ke-hoach"))
+    viet_csv(os.path.join(out, "bao-cao-agent.csv"), TABS["bao-cao"]["cot"], ws.doc("bao-cao"))
+    kp = bang_kpi(ws)
+    cot_kpi = ["Chỉ số", "Kế hoạch", "Thực tế", "Chênh lệch", "% so với KH", "Đơn vị", "Nguồn", "Kỳ đo", "Loại dữ liệu"]
+    viet_csv(os.path.join(out, "kpi.csv"), cot_kpi, kp)
+    nguon = []
+    for ten, rows in (("cong-viec.csv", cv), ("tien-do.csv", td), ("diem-nghen.csv", ng), ("kiem-tra-du-lieu.csv", kt),
+                      ("ke-hoach.csv", ws.doc("ke-hoach")), ("bao-cao-agent.csv", ws.doc("bao-cao")), ("kpi.csv", kp)):
+        nguon.append({"Bảng": ten, "Số dòng": len(rows), "Tính đến ngày": today.isoformat(),
+                      "Ghi chú": "NGUỒN TRỐNG — Dashboard phải hiện 'chưa có dữ liệu', không hiện số 0" if not rows else ""})
+    viet_csv(os.path.join(out, "nguon-va-ky.csv"), ["Bảng", "Số dòng", "Tính đến ngày", "Ghi chú"], nguon)
+    return out, nguon
+
+
+# --------------------------------------------------------------------------------------
+# Cải tiến (Buổi 6): quyết định cải tiến đã duyệt → Task + Task đánh giá lại KPI
+# --------------------------------------------------------------------------------------
+def cmd_cai_tien(ws, args, today):
+    ws.can_ton_tai()
+    thieu = [n for n, v in (("--ma", args.ma), ("--van-de", args.van_de), ("--bang-chung", args.bang_chung),
+                            ("--hanh-dong", args.hanh_dong), ("--kpi-kiem-tra", args.kpi_kiem_tra),
+                            ("--nguoi-duyet-qd", args.nguoi_duyet_qd), ("--trich-qd", args.trich_qd),
+                            ("--task-id", args.task_id)) if not (v or "").strip()]
+    if thieu:
+        raise LoiDP("Thiếu: %s. Quyết định cải tiến phải có vấn đề, bằng chứng, hành động, KPI kiểm tra, người duyệt và câu duyệt nguyên văn." % ", ".join(thieu))
+    if not (args.ngay_danh_gia_lai or "").strip():
+        raise LoiDP("Thiếu --ngay-danh-gia-lai: ngày đánh giá lại do người quản lý/lịch chiến dịch cung cấp; Agent không tự đặt.")
+    dg = chuan_ngay(args.ngay_danh_gia_lai)
+    if any(t["Mã quyết định"] == args.ma for t in ws.tasks()):
+        raise LoiDP("Mã quyết định %s đã có Task — không tạo trùng." % args.ma)
+    hs = ws.ho_so()
+    proj = args.project_id or hs.get("project_id", {}).get("gia_tri", "")
+    if not proj:
+        raise LoiDP("Thiếu --project-id (hoặc đặt project_id trong hồ sơ).")
+    mo_ta = ("Vấn đề: %s. Bằng chứng: %s. Giả thuyết (chưa kiểm chứng): %s. Quyết định duyệt bởi %s — \"%s\"."
+             % (args.van_de, args.bang_chung, args.gia_thuyet or "không ghi", args.nguoi_duyet_qd, args.trich_qd))
+    chung = {"Project ID": proj, "Campaign ID": args.campaign_id or "", "Activity ID": args.activity_id or "",
+             "Nhóm công việc": args.nhom or "Cải tiến", "Người phụ trách": args.nguoi_phu_trach or "",
+             "Người duyệt": args.nguoi_duyet_qd, "Priority": args.priority or "", "Mã quyết định": args.ma,
+             "Ngày đánh giá lại": dg, "Loại dữ liệu": "Quyết định đã duyệt"}
+    t1 = dict(chung, **{"Task Name": args.ten_task or args.hanh_dong[:90], "Mô tả": mo_ta, "Deadline": chuan_ngay(args.deadline) if args.deadline else "",
+                        "Đầu vào": "Bằng chứng: " + args.bang_chung,
+                        "Output": "Hành động cải tiến đã thực hiện, có link bằng chứng",
+                        "Completion Criteria": "Hành động hoàn tất, có link bằng chứng; KPI kiểm tra lại: %s" % args.kpi_kiem_tra})
+    t2 = dict(chung, **{"Task Name": "Đánh giá lại KPI: " + args.kpi_kiem_tra[:70], "Mô tả": "Đánh giá lại sau cải tiến %s (%s)." % (args.ma, args.hanh_dong),
+                        "Deadline": dg, "Dependency": args.task_id, "Đầu vào": "Số liệu kỳ sau cải tiến, ghi rõ nguồn và kỳ",
+                        "Output": "Kết quả kiểm tra KPI ghi vào Decision Log",
+                        "Completion Criteria": "Có số liệu kỳ sau (ghi nguồn, kỳ), so với KPI '%s'; kết luận Giữ/Sửa/Mở rộng/Dừng được người duyệt xác nhận" % args.kpi_kiem_tra})
+    ops = [{"op": "them", "tab": "task", "key": args.task_id, "fields": chuan_hoa_truong("task", t1)},
+           {"op": "them", "tab": "task", "key": args.task_id + "-DG", "fields": chuan_hoa_truong("task", t2)}]
+    pid = tao_de_xuat(ws, ops, "Cải tiến %s: %s" % (args.ma, args.van_de), "Quyết định cải tiến (Buổi 6)", today)
+    return "\n".join([
+        "Đã tạo đề xuất **%s** gồm 2 Task (chưa áp dụng): %s (hành động) và %s-DG (đánh giá lại KPI ngày %s, phụ thuộc %s)." % (pid, args.task_id, args.task_id, dg, args.task_id),
+        "", "Dòng để ghi vào tab 07_Decision_Log của file \"Dữ liệu Marketing tổng hợp\" (Agent không tự ghi sang file khác):",
+        bang_md(["Ngày", "Vấn đề", "Dữ liệu căn cứ", "Quyết định", "Người duyệt", "Kết quả kiểm tra"],
+                [[today.isoformat(), args.van_de, args.bang_chung, args.hanh_dong, args.nguoi_duyet_qd, "Chưa kiểm tra — đánh giá lại %s (Task %s-DG)" % (dg, args.task_id)]])])
 
 
 # --------------------------------------------------------------------------------------
@@ -1427,7 +1600,7 @@ def sheet_nhap(ws, tab, path, today):
         for c, v in cells.items():
             if c == kcol or c in bo:
                 continue
-            if c in ("Start Date", "Deadline", "Thời hạn") and v:
+            if c in ("Start Date", "Deadline", "Thời hạn", "Ngày đánh giá lại") and v:
                 v = chuan_ngay(v)
             if k not in cur or cur[k].get(c, "") != v:
                 f[c] = v
@@ -1495,6 +1668,12 @@ def build_parser():
     sp.add_parser("dieu-phoi")
     a = sp.add_parser("tien-do"); a.add_argument("--ghi", action="store_true", help="ghi vào Tab 04")
     sp.add_parser("timeline")
+    sp.add_parser("kpi")
+    a = sp.add_parser("xuat-dashboard"); a.add_argument("--thu-muc")
+    a = sp.add_parser("cai-tien")
+    for n in ("ma", "van-de", "bang-chung", "gia-thuyet", "hanh-dong", "kpi-kiem-tra", "nguoi-duyet-qd", "trich-qd", "ngay-danh-gia-lai", "task-id",
+              "ten-task", "project-id", "campaign-id", "activity-id", "nhom", "nguoi-phu-trach", "priority", "deadline"):
+        a.add_argument("--" + n)
     sp.add_parser("lich-su")
     a = sp.add_parser("de-xuat"); a.add_argument("hanh", choices=["them", "sua", "ds", "xem"]); a.add_argument("id", nargs="?")
     a.add_argument("--tab"); a.add_argument("--key"); a.add_argument("--set", dest="dat", action="append"); a.add_argument("--ly-do"); a.add_argument("--nguon"); a.add_argument("--trang-thai")
@@ -1547,6 +1726,15 @@ def chay(args):
         return in_tien_do(rows) + ("\n\nĐã ghi Tab 04." if args.ghi else "")
     if L == "timeline":
         return timeline(ws)
+    if L == "kpi":
+        return in_kpi(ws)
+    if L == "xuat-dashboard":
+        out, ng = xuat_dashboard(ws, today, args.thu_muc)
+        return "\n".join(["Đã xuất %d bảng phẳng (chỉ đọc) ra %s:" % (len(ng), out)] +
+                         ["  - %s: %d dòng%s" % (n["Bảng"], n["Số dòng"], "  ← NGUỒN TRỐNG" if not n["Số dòng"] else "") for n in ng] +
+                         ["", "Tính đến ngày %s. Bảng nguon-va-ky.csv cho Dashboard biết nguồn nào trống." % today.isoformat()])
+    if L == "cai-tien":
+        return cmd_cai_tien(ws, args, today)
     if L == "lich-su":
         return bang_md(["Log", "Ngày", "Đối tượng", "Trường", "Cũ", "Mới", "Lý do", "Người duyệt", "Đề xuất"],
                        [[r["Log ID"], r["Ngày cập nhật"], r["Task ID"], r["Trường"], r["Giá trị cũ"], r["Giá trị mới"], r["Lý do"], r["Người phê duyệt"], r["Đề xuất ID"]] for r in ws.doc("lich-su")])
@@ -1571,7 +1759,7 @@ def chay(args):
         txt = bao_cao(ws, args.loai, today)
         if args.ghi:
             os.makedirs(ws.p("bao-cao"), exist_ok=True)
-            path = ws.p("bao-cao", "%s-%s.md" % (today.isoformat(), args.loai))
+            path = ws.p("bao-cao", ten_file_bao_cao(args.loai, today))
             ghi_atomic(path, txt + "\n")
             txt += "\n\n_Đã lưu: %s_" % path
         return txt
