@@ -1,0 +1,6 @@
+dieu-phoi-workspace/
+__pycache__/
+*.pyc
+.DS_Store
+*.tmp
+.env

@@ -1,0 +1,23 @@
+{
+  "nguon": "Agent Quảng cáo",
+  "loai": "Ads Report",
+  "ky": "2026-W50",
+  "items": [
+    {
+      "project_id": "MA-DU-AN",
+      "campaign_id": "MA-CHIEN-DICH",
+      "task_id": "",
+      "ten_cong_viec": "Tên công việc (nếu là trạng thái công việc)",
+      "dau_ra": "",
+      "trang_thai": "Đang làm",
+      "deadline": "",
+      "van_de": "",
+      "link": "",
+      "chi_so": "",
+      "gia_tri": "",
+      "muc_tieu": "",
+      "don_vi": "",
+      "loai_du_lieu": "Thực tế"
+    }
+  ]
+}

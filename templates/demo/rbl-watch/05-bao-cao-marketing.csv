@@ -1,0 +1,5 @@
+﻿Report ID,Ngày nhận,Kỳ dữ liệu,Nguồn,Loại báo cáo,Project ID,Campaign ID,Task ID,Tên công việc,Đầu ra,Trạng thái,Deadline,Vấn đề cần xử lý,Link tài liệu,Chỉ số,Giá trị,Giá trị mục tiêu,Đơn vị,Loại dữ liệu,Ghi chú
+BC-0001,2026-12-06,2026-W49,Agent Nghiên cứu thị trường,Research Report,RW,RW-TET27,,Nghiên cứu khách mua quà Tết,Báo cáo Research,Hoàn thành,2026-12-04,,https://example.com/mo-phong/research,,,,,Mô phỏng,
+BC-0002,2026-12-06,2026-W49,Agent Nội dung & Phát triển kênh,Content Report,RW,RW-TET27,,Chọn nội dung từ Content Plan,Danh sách Content ID,Đang làm,2026-12-14,Chờ chốt set quà (RW-01),,,,,,Mô phỏng,
+BC-0003,2026-12-06,2026-W49,Agent Nội dung & Phát triển kênh,Content Report,RW,RW-TET27,,,,,,,,Số video đã hoàn thiện,1,3,video,Mô phỏng,
+BC-0004,2026-12-06,2026-W49,Agent Quảng cáo,Ads Report,RW,RW-TET27,,Media Plan Tết,Media Plan được duyệt,Hoàn thành,2026-12-05,,https://example.com/mo-phong/media-plan,,,,,Mô phỏng,

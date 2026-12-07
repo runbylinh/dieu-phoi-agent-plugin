@@ -1,0 +1,6 @@
+﻿Employee ID,Tên nhân sự,Vai trò,Bộ phận,Năng lực,Khối lượng công việc,Số Task đang phụ trách,Trạng thái làm việc,Loại dữ liệu
+NS-01,Nhân sự A (mô phỏng),Quản lý Marketing,Marketing,"Điều phối, duyệt kế hoạch",5 task mở,,Đang làm việc,Mô phỏng
+NS-02,Nhân sự B (mô phỏng),Content Creator,Content,"Viết kịch bản, quay video",4 task mở,,Đang làm việc,Mô phỏng
+NS-03,Nhân sự C (mô phỏng),Designer/Editor,Content,"Thiết kế ảnh, dựng video",3 task mở,,Đang làm việc,Mô phỏng
+NS-04,Nhân sự D (mô phỏng),Ads Specialist,Ads,"Meta Ads, TikTok Ads",3 task mở,,Đang làm việc,Mô phỏng
+NS-05,Nhân sự E (mô phỏng),Sales/CS,Bán hàng,"Tư vấn Inbox, chốt đơn",4 task mở,,Đang làm việc,Mô phỏng

@@ -1,0 +1,27 @@
+{
+  "ten_du_an": {
+    "gia_tri": "Chiến dịch quà Tết RBL Watch (dữ liệu mô phỏng)",
+    "loai": "Mô phỏng",
+    "nguon": "Buổi 5 Fullstack Marketing T12/26"
+  },
+  "project_id": {
+    "gia_tri": "RW",
+    "loai": "Mô phỏng",
+    "nguon": "bộ mẫu"
+  },
+  "muc_tieu": {
+    "gia_tri": "Bán set quà Tết RBL Watch (mô phỏng cho bài thực hành)",
+    "loai": "Mô phỏng",
+    "nguon": "bộ mẫu"
+  },
+  "timeline_bat_dau": {
+    "gia_tri": "2026-12-03",
+    "loai": "Giả định",
+    "nguon": "bộ mẫu"
+  },
+  "timeline_ket_thuc": {
+    "gia_tri": "2027-01-15",
+    "loai": "Giả định",
+    "nguon": "bộ mẫu"
+  }
+}
