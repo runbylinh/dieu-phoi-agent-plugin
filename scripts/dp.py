@@ -1528,14 +1528,14 @@ def cmd_cai_tien(ws, args, today):
                         "Completion Criteria": "Hành động hoàn tất, có link bằng chứng; KPI kiểm tra lại: %s" % args.kpi_kiem_tra})
     t2 = dict(chung, **{"Task Name": "Đánh giá lại KPI: " + args.kpi_kiem_tra[:70], "Mô tả": "Đánh giá lại sau cải tiến %s (%s)." % (args.ma, args.hanh_dong),
                         "Deadline": dg, "Dependency": args.task_id, "Đầu vào": "Số liệu kỳ sau cải tiến, ghi rõ nguồn và kỳ",
-                        "Output": "Kết quả kiểm tra KPI ghi vào Decision Log",
+                        "Output": "Kết quả kiểm tra KPI ghi vào Nhật ký quyết định",
                         "Completion Criteria": "Có số liệu kỳ sau (ghi nguồn, kỳ), so với KPI '%s'; kết luận Giữ/Sửa/Mở rộng/Dừng được người duyệt xác nhận" % args.kpi_kiem_tra})
     ops = [{"op": "them", "tab": "task", "key": args.task_id, "fields": chuan_hoa_truong("task", t1)},
            {"op": "them", "tab": "task", "key": args.task_id + "-DG", "fields": chuan_hoa_truong("task", t2)}]
     pid = tao_de_xuat(ws, ops, "Cải tiến %s: %s" % (args.ma, args.van_de), "Quyết định cải tiến (Buổi 6)", today)
     return "\n".join([
         "Đã tạo đề xuất **%s** gồm 2 Task (chưa áp dụng): %s (hành động) và %s-DG (đánh giá lại KPI ngày %s, phụ thuộc %s)." % (pid, args.task_id, args.task_id, dg, args.task_id),
-        "", "Dòng để ghi vào tab 07_Decision_Log của file \"Dữ liệu Marketing tổng hợp\" (Agent không tự ghi sang file khác):",
+        "", "Dòng để ghi vào tab \"07. Nhật ký quyết định\" của file \"Dữ liệu & Dashboard Marketing\" (Agent không tự ghi sang file khác):",
         bang_md(["Ngày", "Vấn đề", "Dữ liệu căn cứ", "Quyết định", "Người duyệt", "Kết quả kiểm tra"],
                 [[today.isoformat(), args.van_de, args.bang_chung, args.hanh_dong, args.nguoi_duyet_qd, "Chưa kiểm tra — đánh giá lại %s (Task %s-DG)" % (dg, args.task_id)]])])
 

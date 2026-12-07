@@ -446,7 +446,7 @@ class T16_Buoi6(Base):
     def test_cai_tien_tao_task_va_danh_gia_lai(self):
         o = self.run_ok(*self.cai_tien())
         pid = self.de_xuat_id(o)
-        self.assertIn("07_Decision_Log", o)
+        self.assertIn("07. Nhật ký quyết định", o)
         self.assertIsNone(next((t for t in self.tab("02-task-management.csv") if t["Task ID"] == "RW-10"), None), "chưa duyệt thì chưa tạo")
         self.duyet(pid)
         t1, t2 = self.task("RW-10"), self.task("RW-10-DG")

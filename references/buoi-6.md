@@ -6,7 +6,7 @@ Agent 04 cung cấp **dữ liệu tiến độ**; Dashboard kết nối các ngu
 | Việc ở Buổi 6 | Agent 04 làm | Không làm |
 | --- | --- | --- |
 | Tổ chức Drive: 3 thư mục | Báo cáo lưu ở `bao-cao/`, tên "Báo cáo <loại> – <kỳ>"; người dùng đặt vào "02. Triển khai / Kế hoạch & tiến độ công việc" (file Task) và "03. Dữ liệu & Báo cáo / KPI & Báo cáo hiệu quả" | Tự tạo/di chuyển thư mục Drive |
-| Google Sheets tổng hợp 7 tab (01_Content … 07_Decision_Log) | Không tạo bảng trùng. File Task 6 tab của Agent 04 là nguồn "công việc"; in sẵn dòng cho 07_Decision_Log | Ghi sang file khác khi chưa được phép |
+| Google Sheets "Dữ liệu & Dashboard Marketing" 8 tab (01. Content … 07. Nhật ký quyết định, 08. Dashboard) | Không tạo bảng trùng. File Task 6 tab của Agent 04 là nguồn "công việc"; in sẵn dòng cho 07. Nhật ký quyết định | Ghi sang file khác khi chưa được phép |
 | KPI + Data Dictionary | Nhận KPI từ Agent chuyên môn (chi_so, gia_tri, muc_tieu, don_vi, ky, nguon); `dp.py kpi` = Kế hoạch/Thực tế/Chênh lệch/Nguồn/Kỳ đo | Tự đặt KPI, tự tính khi thiếu số hoặc khác đơn vị/kỳ |
 | Dashboard 6 màn hình | `dp.py xuat-dashboard` cấp bảng phẳng chỉ đọc cho màn Tổng quan, Dữ liệu, và nguồn "Công việc"; `nguon-va-ky.csv` cho biết nguồn trống | Dựng giao diện Dashboard |
 | Đọc báo cáo, tìm điểm nghẽn | Điểm nghẽn **công việc** (`/dieu-phoi:dieu-phoi`); tổng hợp báo cáo Marketing có nguồn | Kết luận nguyên nhân kết quả Marketing |

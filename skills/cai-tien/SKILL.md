@@ -11,7 +11,7 @@ argument-hint: "[mã quyết định hoặc mô tả quyết định]"
 Agent **không phân tích hiệu quả Marketing** để rút ra quyết định (đó là Dashboard, Agent Ads, người quản lý). Lệnh này chỉ **chuyển quyết định đã được duyệt thành công việc có người, hạn, tiêu chí** và đảm bảo có buổi đánh giá lại.
 
 ## Bước 1 – Thu đủ 8 mục từ người dùng (hỏi phần thiếu, không tự điền)
-Mã quyết định (vd QD-01, trùng mã với dòng ở `07_Decision_Log` nếu đã có) · Vấn đề · **Bằng chứng** (dữ liệu căn cứ, ghi nguồn) · Giả thuyết (ghi rõ chưa kiểm chứng) · Hành động · **KPI kiểm tra lại** · **Người duyệt quyết định + câu duyệt nguyên văn** · **Ngày đánh giá lại** (do người quản lý/lịch chiến dịch đưa; không tự đặt).
+Mã quyết định (vd QD-01, trùng mã với dòng ở `07. Nhật ký quyết định` nếu đã có) · Vấn đề · **Bằng chứng** (dữ liệu căn cứ, ghi nguồn) · Giả thuyết (ghi rõ chưa kiểm chứng) · Hành động · **KPI kiểm tra lại** · **Người duyệt quyết định + câu duyệt nguyên văn** · **Ngày đánh giá lại** (do người quản lý/lịch chiến dịch đưa; không tự đặt).
 Quyết định chưa được người quản lý duyệt → **dừng**, không tạo Task.
 Người phụ trách (nếu đã chọn) phải có ở Tab 03; chưa chọn → để trống, giao ở `/dieu-phoi:giao-viec`.
 
@@ -23,7 +23,7 @@ Kết quả: đề xuất PD-xxxx gồm **2 Task**:
 
 ## Bước 3 – Duyệt và ghi
 Trình đề xuất; người quản lý xác nhận → `dp.py duyet PD-xxxx --nguoi-duyet … --trich …` (giao thức quy-tac.md mục 4).
-Lệnh in sẵn **một dòng cho tab 07_Decision_Log** (Ngày · Vấn đề · Dữ liệu căn cứ · Quyết định · Người duyệt · Kết quả kiểm tra). Agent **không tự ghi** sang file "Dữ liệu Marketing tổng hợp"; hỏi người dùng rồi mới dùng connector ghi (hoặc người dùng tự dán).
+Lệnh in sẵn **một dòng cho tab 07. Nhật ký quyết định** (Ngày · Vấn đề · Dữ liệu căn cứ · Quyết định · Người duyệt · Kết quả kiểm tra). Agent **không tự ghi** sang file "Dữ liệu Marketing tổng hợp"; hỏi người dùng rồi mới dùng connector ghi (hoặc người dùng tự dán).
 
 ## Bước 4 – Sau khi đến hạn
 Đến ngày đánh giá lại: Task `-DG` xuất hiện ở `/dieu-phoi:kiem-tra-qua-han`. Số liệu kỳ sau do Agent chuyên môn/Dashboard cung cấp (`/dieu-phoi:nhan-bao-cao`); `dp.py kpi` hiện kế hoạch – thực tế – chênh lệch. Kết luận Giữ/Sửa/Mở rộng/Dừng do người quản lý quyết, rồi cập nhật "Kết quả kiểm tra" trong Decision Log.
