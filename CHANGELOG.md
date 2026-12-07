@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- `ho-so.json` nhận khoá `ten_tab_sheets` để khớp tên tab của file Google Sheets có sẵn (vd `13b. Task`); thêm 1 test (34 test).
+
 ## 0.2.0 — tích hợp Buổi 6
 - `/dieu-phoi:xuat-du-lieu` (`dp.py xuat-dashboard`): 8 bảng phẳng chỉ đọc cho Dashboard, có cờ NGUỒN TRỐNG.
 - `/dieu-phoi:cai-tien` (`dp.py cai-tien`): quyết định cải tiến đã duyệt → Task hành động + Task đánh giá lại KPI (Tab 02 thêm cột Mã quyết định, Ngày đánh giá lại); in dòng cho Decision Log, không tự ghi file khác.

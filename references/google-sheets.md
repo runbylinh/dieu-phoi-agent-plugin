@@ -12,6 +12,8 @@ Agent **không giả định** có quyền truy cập: kiểm tra trước.
 | 05 BÁO CÁO MARKETING | 05-bao-cao-marketing.csv | chỉ đẩy lên; dữ liệu vào bằng `nhan-bao-cao` |
 | 06 LỊCH SỬ THAY ĐỔI | 06-lich-su-thay-doi.csv | chỉ đẩy lên (chỉ Agent ghi, không xoá) |
 
+**File có sẵn dùng tên tab khác** (vd file "Vận hành Marketing" của khoá: `13a. Kế hoạch thực thi`, `13b. Task`, `13c. Nhân sự & nguồn lực`, `13d. Tiến độ`, `13e. Báo cáo Marketing`, `13f. Lịch sử thay đổi`): thêm vào `ho-so.json` khoá `ten_tab_sheets`, ví dụ `{"ke-hoach": "13a. Kế hoạch thực thi", "task": "13b. Task", "nhan-su": "13c. Nhân sự & nguồn lực", "tien-do": "13d. Tiến độ", "bao-cao": "13e. Báo cáo Marketing", "lich-su": "13f. Lịch sử thay đổi"}`. `sheet xuat` và `sheet nhap` dùng tên này; cột và thứ tự cột giữ nguyên.
+
 ## Bước 0 – Kiểm tra kết nối
 Tìm công cụ connector Google Sheets (tên gần `get_values`, `update_values`, `get_spreadsheet`, `update_spreadsheet`); công cụ chưa nạp thì dùng ToolSearch để nạp.
 - **Có:** hỏi người dùng link file Sheets (lưu vào `ho-so.json` bằng khoá `sheets_url`, loại `Thực tế`; link chỉ ở máy người dùng, không đưa vào repo).

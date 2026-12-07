@@ -1543,6 +1543,14 @@ def cmd_cai_tien(ws, args, today):
 # --------------------------------------------------------------------------------------
 # Google Sheets (qua connector Google Sheets của Claude: xuất giá trị / nhập giá trị)
 # --------------------------------------------------------------------------------------
+def ten_sheet(ws, tab):
+    """Tên tab trên Google Sheets: mặc định theo TABS; ho-so.json có thể đặt 'ten_tab_sheets' để khớp file có sẵn (vd '13b. Task')."""
+    tuy = ws.ho_so().get("ten_tab_sheets") if hasattr(ws, "ho_so") else None
+    if isinstance(tuy, dict) and tuy.get(tab):
+        return str(tuy[tab])
+    return TABS[tab]["ten"]
+
+
 def sheet_xuat(ws, today, tabs=None):
     tien = tinh_tien_do(ws, today)
     lam_moi_nhan_su(ws)
@@ -1552,10 +1560,11 @@ def sheet_xuat(ws, today, tabs=None):
         info = TABS[tab]
         rows = ws.doc(tab)
         values = [info["cot"]] + [[r.get(c, "") for c in info["cot"]] for r in rows]
-        payload = {"tab": info["ten"], "range": "'%s'!A1" % info["ten"], "values": values}
+        ten = ten_sheet(ws, tab)
+        payload = {"tab": ten, "range": "'%s'!A1" % ten, "values": values}
         path = ws.p("sheets-out", tab + ".json")
         ghi_atomic(path, json.dumps(payload, ensure_ascii=False, indent=1))
-        out.append((tab, info["ten"], len(rows), path))
+        out.append((tab, ten, len(rows), path))
     return out
 
 
@@ -1615,8 +1624,8 @@ def sheet_nhap(ws, tab, path, today):
     if thieu:
         msg.append("Có trên máy nhưng không thấy trên Sheets (KHÔNG xoá): " + ", ".join(thieu))
     if not ops:
-        return "\n".join(["Không có khác biệt giữa Sheets và bản local (tab %s)." % info["ten"]] + msg)
-    pid = tao_de_xuat(ws, ops, "Đồng bộ từ Google Sheets — tab %s" % info["ten"], "Google Sheets", today)
+        return "\n".join(["Không có khác biệt giữa Sheets và bản local (tab %s)." % ten_sheet(ws, tab)] + msg)
+    pid = tao_de_xuat(ws, ops, "Đồng bộ từ Google Sheets — tab %s" % ten_sheet(ws, tab), "Google Sheets", today)
     return "\n".join(["Phát hiện %d dòng khác biệt (%d thêm, %d sửa) → đề xuất %s (chưa áp dụng; Hoàn thành/đổi người/đổi hạn vẫn phải qua duyệt)." % (
         len(ops), sum(o["op"] == "them" for o in ops), sum(o["op"] == "sua" for o in ops), pid)] + msg)
 

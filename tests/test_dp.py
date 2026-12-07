@@ -359,6 +359,17 @@ class T14_LuuTrangThaiVaSheets(Base):
         self.duyet(self.sua("RW-06", "x", Priority="Cao"))
         self.assertGreater(len(self.tab("06-lich-su-thay-doi.csv")), n)
 
+    def test_ten_tab_sheets_tuy_chinh(self):
+        hp = os.path.join(self.ws, "ho-so.json")
+        hs = json.load(open(hp, encoding="utf-8"))
+        hs["ten_tab_sheets"] = {"task": "13b. Task"}
+        json.dump(hs, open(hp, "w", encoding="utf-8"), ensure_ascii=False)
+        self.run_ok("sheet", "xuat")
+        d = json.load(open(os.path.join(self.ws, "sheets-out", "task.json"), encoding="utf-8"))
+        self.assertEqual(d["range"], "'13b. Task'!A1")
+        d2 = json.load(open(os.path.join(self.ws, "sheets-out", "ke-hoach.json"), encoding="utf-8"))
+        self.assertEqual(d2["range"], "'01 KẾ HOẠCH THỰC THI'!A1")
+
     def test_sheet_xuat_nhap_va_khong_vuot_duyet(self):
         o = self.run_ok("sheet", "xuat")
         self.assertIn("02 TASK MANAGEMENT", o)
