@@ -474,6 +474,57 @@ class T16_Buoi6(Base):
         self.assertIn("không tự tạo nhân sự", self.run_err("duyet", self.de_xuat_id(self.run_ok(*self.cai_tien(nguoi_phu_trach="Người lạ"))), "--nguoi-duyet", QL, "--trich", "ok"))
 
 
+class T17_GiaoAgent(Base):
+    """Giao việc cho Agent chuyên môn: chỉ soạn phiếu, không đổi dữ liệu, không tự chạy."""
+
+    def _bam(self):
+        import hashlib
+        d = os.path.join(self.ws, "data")
+        return {f: hashlib.md5(open(os.path.join(d, f), "rb").read()).hexdigest() for f in sorted(os.listdir(d))}
+
+    def test_ds_goi_y_va_khong_ghi_du_lieu(self):
+        truoc = self._bam()
+        o = self.run_ok("giao-agent", "ds")
+        self.assertIn("/ads:", o)
+        self.assertIn("chưa khớp", o)
+        self.assertEqual(truoc, self._bam())
+
+    def test_soan_phieu_co_cac_muc_bat_buoc(self):
+        truoc = self._bam()
+        o = self.run_ok("giao-agent", "soan", "RW-05", "--lenh", "/ads:media-plan")
+        for tu in ("Phiếu giao việc", "/ads:media-plan", "D4", "Brief dán cho Agent", "không tự chạy lệnh, không tự duyệt",
+                   "chưa Hoàn thành", "THIẾU (chưa khai trong ho-so.json: workspace_agent.ads)"):
+            self.assertIn(tu, o)
+        self.assertTrue(os.path.isfile(os.path.join(self.ws, "nhap", "giao-agent", "RW-05.md")))
+        self.assertEqual(truoc, self._bam(), "soạn phiếu không được đổi Tab 01-06")
+        self.assertEqual(self.task("RW-05")["Status"], "Chưa làm")
+
+    def test_workspace_agent_duoc_dung(self):
+        hp = os.path.join(self.ws, "ho-so.json")
+        hs = json.load(open(hp, encoding="utf-8"))
+        hs["workspace_agent"] = {"ads": "/duong/dan/ads-workspace"}
+        json.dump(hs, open(hp, "w", encoding="utf-8"), ensure_ascii=False)
+        o = self.run_ok("giao-agent", "soan", "RW-05", "--lenh", "/ads:media-plan")
+        self.assertIn("/duong/dan/ads-workspace", o)
+
+    def test_tu_choi_task_xong_lenh_la_va_mo_ho(self):
+        self.run_err("giao-agent", "soan", "RW-99", "--lenh", "/ads:report")
+        self.run_err("giao-agent", "soan", "RW-05", "--lenh", "/khong:co")
+        e = self.run_err("giao-agent", "soan", "RW-07")
+        self.assertIn("Không gợi ý được", e)
+
+    def test_lenh_khong_tu_chay_duoc_danh_dau(self):
+        o = self.run_ok("giao-agent", "soan", "RW-05", "--lenh", "/ads:meta-setup")
+        self.assertIn("KHÔNG — người dùng tự chạy lệnh", o)
+
+    def test_agent_map_trong_workspace_duoc_uu_tien(self):
+        mp = {"agents": {"x": {"ten": "Agent thử", "plugin": "thu", "nhom": [],
+                               "lenh": [{"lenh": "/thu:lam", "tu_khoa": ["inbox"], "dau_ra": "file", "diem_dung": [], "tu_chay": True}]}}}
+        json.dump(mp, open(os.path.join(self.ws, "agent-map.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        o = self.run_ok("giao-agent", "soan", "RW-09")
+        self.assertIn("/thu:lam", o)
+
+
 class T15_KhongHardCode(unittest.TestCase):
     def test_ma_nguon_khong_chua_case(self):
         src = open(DP, encoding="utf-8").read()

@@ -1,0 +1,74 @@
+{
+  "_ghi_chu": "Ánh xạ nhóm công việc / từ khoá tên Task → Agent chuyên môn → lệnh. Chỉ là gợi ý để soạn phiếu giao việc; Agent Điều phối không tự chạy lệnh nào. Từ khoá viết không dấu, chữ thường. Có thể chép file này vào dieu-phoi-workspace/agent-map.json để chỉnh theo doanh nghiệp (file trong workspace được ưu tiên).",
+  "agents": {
+    "research": {
+      "ten": "Trợ lý Nghiên cứu thị trường",
+      "plugin": "masterplan-agent",
+      "nhom": ["research", "nghien cuu", "khach hang", "doi thu", "thi truong", "insight", "xu huong"],
+      "lenh": [
+        {"lenh": "/masterplan-agent:research", "tu_khoa": ["research", "nghien cuu", "insight", "co hoi", "mua le", "dip"],
+         "dau_ra": "Báo cáo Research có nguồn và ngày, ghi trong thư mục làm việc của Agent Research",
+         "diem_dung": ["Duyệt phạm vi nghiên cứu", "Duyệt sau mỗi giai đoạn"], "tu_chay": true},
+        {"lenh": "/masterplan-agent:nghien-cuu-thi-truong", "tu_khoa": ["thi truong", "nganh", "khach hang"],
+         "dau_ra": "Market Research: ngành, khách hàng, đơn vị cùng ngành",
+         "diem_dung": ["Duyệt phạm vi nghiên cứu"], "tu_chay": true},
+        {"lenh": "/masterplan-agent:quet-doi-thu", "tu_khoa": ["doi thu", "quet"],
+         "dau_ra": "Bảng quét đơn vị cùng ngành có nguồn", "diem_dung": ["Duyệt danh sách đơn vị"], "tu_chay": true}
+      ]
+    },
+    "content": {
+      "ten": "Trợ lý Nội dung & Phát triển kênh",
+      "plugin": "content-agent",
+      "nhom": ["content", "noi dung", "kich ban", "lich dang", "kenh", "phan phoi"],
+      "lenh": [
+        {"lenh": "/content-agent:research", "tu_khoa": ["research content", "insight", "customer voice", "nghien cuu content"],
+         "dau_ra": "Dòng Research trong tab Content – Nghiên cứu", "diem_dung": ["Chọn Idea ưu tiên"], "tu_chay": true},
+        {"lenh": "/content-agent:strategy", "tu_khoa": ["strategy", "chien luoc", "pillar", "angle"],
+         "dau_ra": "Content Strategy trong tab Content – Chiến lược", "diem_dung": ["Duyệt 01"], "tu_chay": true},
+        {"lenh": "/content-agent:calendar", "tu_khoa": ["calendar", "lich", "content plan", "ke hoach content", "chon content"],
+         "dau_ra": "Lịch đăng trong tab Content – Lịch đăng", "diem_dung": ["Duyệt 02"], "tu_chay": true},
+        {"lenh": "/content-agent:write", "tu_khoa": ["viet", "kich ban", "bai", "caption", "tai dinh dang"],
+         "dau_ra": "Phiếu viết trong tab Content – Sản xuất", "diem_dung": ["Duyệt 03"], "tu_chay": true},
+        {"lenh": "/content-agent:produce", "tu_khoa": ["san xuat", "creative", "anh", "video", "thiet ke", "carousel"],
+         "dau_ra": "Phiếu việc ảnh/video và sản phẩm cuối", "diem_dung": ["Duyệt 04"], "tu_chay": false},
+        {"lenh": "/content-agent:track", "tu_khoa": ["dang", "do", "ket qua", "organic", "phan phoi"],
+         "dau_ra": "Dòng Phân phối và Hiệu quả (mốc 48 giờ, 7 ngày)", "diem_dung": [], "tu_chay": false}
+      ]
+    },
+    "ads": {
+      "ten": "Trợ lý Quảng cáo",
+      "plugin": "ads",
+      "nhom": ["ads", "quang cao", "meta", "tiktok ads", "media plan"],
+      "lenh": [
+        {"lenh": "/ads:chon-content", "tu_khoa": ["chon content", "content chay ads"],
+         "dau_ra": "chien-dich/<CP>/00-chon-content.md", "diem_dung": ["D0"], "tu_chay": true},
+        {"lenh": "/ads:strategy", "tu_khoa": ["strategy", "chien luoc"], "dau_ra": "01-strategy.md", "diem_dung": ["D1"], "tu_chay": true},
+        {"lenh": "/ads:funnel", "tu_khoa": ["pheu", "funnel", "retarget"], "dau_ra": "04-funnel.md", "diem_dung": [], "tu_chay": true},
+        {"lenh": "/ads:media-plan", "tu_khoa": ["media plan", "ke hoach ads", "ke hoach quang cao"], "dau_ra": "05-media-plan.md", "diem_dung": ["D4"], "tu_chay": true},
+        {"lenh": "/ads:budget", "tu_khoa": ["ngan sach", "kpi", "cpa", "roas"], "dau_ra": "06-ngan-sach-kpi.md", "diem_dung": ["D4"], "tu_chay": true},
+        {"lenh": "/ads:meta-setup", "tu_khoa": ["thiet lap", "meta", "setup"], "dau_ra": "07-setup-meta.md", "diem_dung": ["D5"], "tu_chay": false},
+        {"lenh": "/ads:tiktok-setup", "tu_khoa": ["tiktok ads", "tiktok"], "dau_ra": "07-setup-tiktok.md", "diem_dung": ["D5"], "tu_chay": false},
+        {"lenh": "/ads:report", "tu_khoa": ["bao cao ads", "phan tich ads", "ket qua ads"], "dau_ra": "bao-cao/<kỳ>/bao-cao.md", "diem_dung": [], "tu_chay": true},
+        {"lenh": "/ads:optimize", "tu_khoa": ["toi uu", "optimize"], "dau_ra": "Phương án tối ưu", "diem_dung": ["D6"], "tu_chay": true},
+        {"lenh": "/ads:scale", "tu_khoa": ["mo rong", "scale"], "dau_ra": "Kế hoạch mở rộng", "diem_dung": ["D6"], "tu_chay": false}
+      ]
+    },
+    "design": {
+      "ten": "Trợ lý Thiết kế ảnh",
+      "plugin": "design-agent",
+      "nhom": ["thiet ke", "anh", "hinh anh"],
+      "lenh": [
+        {"lenh": "/design-agent:design", "tu_khoa": ["thiet ke", "anh", "carousel", "thumbnail"], "dau_ra": "Ảnh bản nháp để duyệt", "diem_dung": ["Duyệt thiết kế"], "tu_chay": false},
+        {"lenh": "/design-agent:slide", "tu_khoa": ["slide", "deck"], "dau_ra": "Bộ slide nháp", "diem_dung": ["Duyệt thiết kế"], "tu_chay": false}
+      ]
+    },
+    "video": {
+      "ten": "Trợ lý Video",
+      "plugin": "video-edit",
+      "nhom": ["video", "dung video"],
+      "lenh": [
+        {"lenh": "/video-edit:edit-video", "tu_khoa": ["video", "dung", "cat", "phu de"], "dau_ra": "Bản xem thử video", "diem_dung": ["Duyệt storyboard", "Duyệt bản xem thử"], "tu_chay": false}
+      ]
+    }
+  }
+}

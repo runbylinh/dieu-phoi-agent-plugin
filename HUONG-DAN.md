@@ -9,7 +9,8 @@
 7. `/dieu-phoi:bao-cao` — ngày/tuần/tháng.
 8. Có thay đổi: `/dieu-phoi:cap-nhat-ke-hoach`. Duyệt bằng `/dieu-phoi:duyet`.
 
-9. Buổi 6: `/dieu-phoi:xuat-du-lieu` cấp bảng công việc cho Dashboard; có quyết định cải tiến đã duyệt → `/dieu-phoi:cai-tien` (tạo Task hành động + Task đánh giá lại KPI).
+9. Giao Task cho Agent chuyên môn: `/dieu-phoi:giao-agent ds` rồi `/dieu-phoi:giao-agent soan <Task>` soạn phiếu (lệnh, Brief, điểm dừng duyệt); người phụ trách chạy, kết quả về Tab 05 và Task qua `nhan-bao-cao` và `theo-doi`.
+10. Buổi 6: `/dieu-phoi:xuat-du-lieu` cấp bảng công việc cho Dashboard; có quyết định cải tiến đã duyệt → `/dieu-phoi:cai-tien` (tạo Task hành động + Task đánh giá lại KPI).
 
 Không chắc bước nào: `/dieu-phoi:start`.
 

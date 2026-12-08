@@ -45,3 +45,6 @@ Khi người dùng dán/đính kèm báo cáo của một Agent (file, Sheets, v
 | Content Strategy, Calendar, viết, sản xuất, phân phối | Agent 02 Nội dung & Phát triển kênh (plugin content-agent; ảnh: design-agent; video: video-edit) |
 | Media Plan, thiết lập và tối ưu Ads | Agent 03 Quảng cáo (plugin ads) |
 Plugin chưa cài: Agent 04 vẫn chạy trên dữ liệu người dùng cung cấp; nói rõ phần đó chưa có nguồn.
+
+## Giao việc cho Agent chuyên môn (v0.3.0)
+Agent Điều phối không gọi ngầm Agent khác. `giao-agent` soạn phiếu (lệnh + Brief từ Task + điểm dừng duyệt), người phụ trách chạy; đầu ra quay về qua `theo-doi` (link) và `nhan-bao-cao` (số liệu). Chạy hộ chỉ theo từng Task người dùng cho phép và không với lệnh có `"tu_chay": false` trong `templates/agent-map.json`. Điểm duyệt của từng Agent (Content Duyệt 01–04, Ads D0–D6, Research duyệt phạm vi) luôn do người dùng trả lời.

@@ -1657,6 +1657,131 @@ def tom_tat_trang_thai(ws, today):
 # --------------------------------------------------------------------------------------
 # CLI
 # --------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------
+# Giao việc cho Agent chuyên môn (Research / Content / Ads / Design / Video)
+# Agent Điều phối CHỈ soạn phiếu giao việc; không tự chạy lệnh của Agent khác.
+# --------------------------------------------------------------------------------------
+
+def doc_agent_map(ws):
+    for path in (ws.p("agent-map.json"), os.path.join(PLUGIN_ROOT, "templates", "agent-map.json")):
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)["agents"]
+    raise LoiDP("Không tìm thấy agent-map.json.")
+
+
+def goi_y_agent(am, t):
+    """Trả danh sách ứng viên (điểm, agent, mục lệnh) cho một Task, theo từ khoá không dấu."""
+    van = " " + re.sub(r"[^a-z0-9]+", " ", bo_dau(" ".join([t.get("Task Name", ""), t.get("Nhóm công việc", ""), t.get("Mô tả", "")]).lower())) + " "
+    kq = []
+    for ak, a in am.items():
+        diem_nhom = sum(1 for k in a.get("nhom", []) if (" %s " % k) in van)
+        for m in a["lenh"]:
+            d_lenh = sum(2 for k in m["tu_khoa"] if (" %s " % k) in van)
+            if d_lenh:
+                kq.append((d_lenh + diem_nhom, ak, m))
+    kq.sort(key=lambda x: -x[0])
+    return kq
+
+
+def cmd_giao_agent(ws, args, today):
+    ws.can_ton_tai()
+    am = doc_agent_map(ws)
+    tm = ws.task_map()
+    if args.hanh == "ds":
+        dong = []
+        for t in ws.tasks():
+            if t["Status"] in DONE_LIKE:
+                continue
+            gy = goi_y_agent(am, t)
+            if gy:
+                top = gy[0]
+                dong.append([t["Task ID"], t["Task Name"], t["Status"], am[top[1]]["ten"], top[2]["lenh"],
+                             "; ".join("%s" % x[2]["lenh"] for x in gy[1:3])])
+            else:
+                dong.append([t["Task ID"], t["Task Name"], t["Status"], "chưa khớp (người làm trực tiếp hoặc chọn bằng --agent)", "", ""])
+        return "\n".join(["Gợi ý Agent cho Task chưa xong (chỉ gợi ý; chọn thật bằng `giao-agent soan <Task> --lenh ...`):", "",
+                          bang_md(["Task", "Tên", "Trạng thái", "Agent gợi ý", "Lệnh gợi ý", "Lệnh khác có thể"], dong)])
+    if not args.task or args.task not in tm:
+        raise LoiDP("Thiếu hoặc sai Task ID (%s)." % (args.task or ""))
+    t = tm[args.task]
+    if t["Status"] in DONE_LIKE:
+        raise LoiDP("Task %s đang '%s' — không giao thêm cho Agent." % (t["Task ID"], t["Status"]))
+    muc, ak = None, None
+    if args.lenh_agent:
+        for k, a in am.items():
+            for m in a["lenh"]:
+                if m["lenh"] == args.lenh_agent:
+                    ak, muc = k, m
+        if not muc:
+            raise LoiDP("Lệnh %s không có trong agent-map.json." % args.lenh_agent)
+    else:
+        gy = goi_y_agent(am, t)
+        if args.agent:
+            gy = [x for x in gy if x[1] == args.agent]
+        if not gy:
+            raise LoiDP("Không gợi ý được lệnh cho %s. Chạy `giao-agent ds` hoặc chỉ định --lenh (ví dụ /ads:report)." % t["Task ID"])
+        if len(gy) > 1 and gy[0][0] == gy[1][0]:
+            raise LoiDP("Task %s khớp nhiều lệnh ngang điểm: %s. Chọn một bằng --lenh." % (t["Task ID"], ", ".join(x[2]["lenh"] for x in gy[:4])))
+        _, ak, muc = gy[0]
+    a = am[ak]
+    hs = ws.ho_so()
+    wsa = (hs.get("workspace_agent") or {}).get(ak) or "THIẾU (chưa khai trong ho-so.json: workspace_agent.%s)" % ak
+    canh_bao = []
+    dep_dong = []
+    for d in tach_id(t.get("Dependency", "")):
+        dt = tm.get(d)
+        if not dt:
+            canh_bao.append("Dependency %s không có trong Tab 02." % d)
+            continue
+        dep_dong.append([d, dt["Task Name"], dt["Status"], dt.get("Link tài liệu") or "chưa có link"])
+        if dt["Status"] != TT_XONG:
+            canh_bao.append("Task phụ thuộc %s chưa Hoàn thành (%s): đầu vào có thể chưa đủ." % (d, dt["Status"]))
+    if not (t.get("Người phụ trách") or "").strip():
+        canh_bao.append("Task chưa có Người phụ trách: cần một người thật chạy và kiểm tra kết quả của Agent.")
+    if not (t.get("Người duyệt") or "").strip():
+        canh_bao.append("Task chưa có Người duyệt.")
+    if not (t.get("Deadline") or "").strip():
+        canh_bao.append("Task chưa có Deadline (Agent Điều phối không tự đặt).")
+
+    def v(k):
+        return (t.get(k) or "").strip() or "THIẾU"
+    brief = [
+        "Việc: %s (Task %s)" % (t["Task Name"], t["Task ID"]),
+        "Chiến dịch: %s · Hoạt động: %s" % (v("Campaign ID"), v("Activity ID")),
+        "Đầu vào đã có: %s" % v("Đầu vào"),
+        "Đầu ra cần: %s" % v("Output"),
+        "Tiêu chí hoàn thành: %s" % v("Completion Criteria"),
+        "Hạn: %s" % v("Deadline"),
+        "Quy tắc: chỉ dùng dữ liệu đã cung cấp; chỗ thiếu ghi THIẾU, không tự bịa số liệu, giá, chính sách hay deadline; dừng ở các điểm duyệt của Agent.",
+    ]
+    md = ["# Phiếu giao việc cho Agent — %s" % t["Task ID"], "",
+          "_Lập ngày %s. Agent Điều phối chỉ soạn phiếu này; không tự chạy lệnh, không tự duyệt, không đổi trạng thái Task._" % today.isoformat(), "",
+          bang_md(["Mục", "Nội dung"], [
+              ["Task", "%s — %s (trạng thái: %s)" % (t["Task ID"], t["Task Name"], t["Status"])],
+              ["Người phụ trách (người thật)", v("Người phụ trách")], ["Người duyệt", v("Người duyệt")],
+              ["Agent", "%s (plugin %s)" % (a["ten"], a["plugin"])], ["Lệnh", muc["lenh"]],
+              ["Thư mục làm việc của Agent", wsa], ["Đầu ra mong đợi", muc["dau_ra"]],
+              ["Điểm dừng chờ người duyệt", ", ".join(muc.get("diem_dung") or []) or "không có"],
+              ["Cho phép tự chạy sau khi người dùng nói \"chạy luôn\" cho đúng Task này", "có" if muc.get("tu_chay") else "KHÔNG — người dùng tự chạy lệnh"]])]
+    if canh_bao:
+        md += ["", "## Cảnh báo", ""] + ["- " + c for c in canh_bao]
+    if dep_dong:
+        md += ["", "## Đầu ra của Task phụ thuộc (đưa cho Agent làm đầu vào)", "", bang_md(["Task", "Tên", "Trạng thái", "Link"], dep_dong)]
+    md += ["", "## Brief dán cho Agent", "", "```txt", muc["lenh"], *brief, "```", "",
+           "## Sau khi Agent chạy xong", "",
+           "1. Người phụ trách kiểm tra đầu ra và các điểm duyệt của chính Agent (Agent Điều phối không duyệt thay).",
+           "2. Đưa link đầu ra vào Task: `/dieu-phoi:theo-doi %s chuyển Chờ duyệt, link <đường dẫn>`." % t["Task ID"],
+           "3. Có số liệu/báo cáo: `/dieu-phoi:nhan-bao-cao` (kèm nhãn loại dữ liệu).",
+           "4. Người duyệt đã ghi trên Task xác nhận thì Task mới Hoàn thành."]
+    out = "\n".join(md)
+    os.makedirs(ws.p("nhap", "giao-agent"), exist_ok=True)
+    path = ws.p("nhap", "giao-agent", "%s.md" % t["Task ID"])
+    ghi_atomic(path, out + "\n")
+    ghi_phien(ws, "Soạn phiếu giao Task %s cho %s (%s); chưa chạy." % (t["Task ID"], a["ten"], muc["lenh"]), today)
+    return out + "\n\n_Đã lưu: %s_" % path
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="dp.py", description="Trợ lý Điều phối Marketing — lõi dữ liệu")
     p.add_argument("--ws", help="thư mục workspace (mặc định: $DIEU_PHOI_WS hoặc ./dieu-phoi-workspace)")
@@ -1683,6 +1808,8 @@ def build_parser():
     for n in ("ma", "van-de", "bang-chung", "gia-thuyet", "hanh-dong", "kpi-kiem-tra", "nguoi-duyet-qd", "trich-qd", "ngay-danh-gia-lai", "task-id",
               "ten-task", "project-id", "campaign-id", "activity-id", "nhom", "nguoi-phu-trach", "priority", "deadline"):
         a.add_argument("--" + n)
+    a = sp.add_parser("giao-agent"); a.add_argument("hanh", choices=["ds", "soan"]); a.add_argument("task", nargs="?")
+    a.add_argument("--agent"); a.add_argument("--lenh", dest="lenh_agent")
     sp.add_parser("lich-su")
     a = sp.add_parser("de-xuat"); a.add_argument("hanh", choices=["them", "sua", "ds", "xem"]); a.add_argument("id", nargs="?")
     a.add_argument("--tab"); a.add_argument("--key"); a.add_argument("--set", dest="dat", action="append"); a.add_argument("--ly-do"); a.add_argument("--nguon"); a.add_argument("--trang-thai")
@@ -1744,6 +1871,8 @@ def chay(args):
                          ["", "Tính đến ngày %s. Bảng nguon-va-ky.csv cho Dashboard biết nguồn nào trống." % today.isoformat()])
     if L == "cai-tien":
         return cmd_cai_tien(ws, args, today)
+    if L == "giao-agent":
+        return cmd_giao_agent(ws, args, today)
     if L == "lich-su":
         return bang_md(["Log", "Ngày", "Đối tượng", "Trường", "Cũ", "Mới", "Lý do", "Người duyệt", "Đề xuất"],
                        [[r["Log ID"], r["Ngày cập nhật"], r["Task ID"], r["Trường"], r["Giá trị cũ"], r["Giá trị mới"], r["Lý do"], r["Người phê duyệt"], r["Đề xuất ID"]] for r in ws.doc("lich-su")])

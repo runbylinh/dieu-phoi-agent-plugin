@@ -1,6 +1,6 @@
 {
   "name": "dieu-phoi",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Trợ lý Điều phối Marketing (Agent 04): chuyển Marketing Plan thành Execution Plan và Task, đề xuất giao việc, theo dõi tiến độ/deadline/phụ thuộc, phát hiện điểm nghẽn và ảnh hưởng dây chuyền, tổng hợp báo cáo vận hành và báo cáo Marketing từ Agent Research, Content, Ads, cập nhật kế hoạch có lưu lịch sử; cấp dữ liệu công việc cho Dashboard và giao việc cải tiến sau khi đo lường (Buổi 6). Dữ liệu trên Google Sheets (6 tab) hoặc CSV; mọi thay đổi quan trọng qua đề xuất và người quản lý duyệt.",
   "author": { "name": "dieu-phoi-agent" },
   "keywords": ["điều phối marketing", "task", "execution plan", "báo cáo", "google sheets", "tiếng Việt"]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- `/dieu-phoi:giao-agent` (`dp.py giao-agent ds|soan`): điều phối Agent chuyên môn. Gợi ý Agent và lệnh cho Task theo `templates/agent-map.json` (có thể chép vào workspace để chỉnh), soạn phiếu giao việc `nhap/giao-agent/<Task>.md` với Brief lấy từ Task, thư mục làm việc (`workspace_agent` trong `ho-so.json`), đầu ra mong đợi, điểm dừng duyệt và cảnh báo. Không đổi Tab 01–06, không tự chạy; chạy hộ (Mức 3) chỉ theo từng Task người dùng cho phép, không với lệnh đánh dấu tay, và không bao giờ duyệt thay. 15 lệnh, 40 test.
+
 ## 0.2.1
 
 - `ho-so.json` nhận khoá `ten_tab_sheets` để khớp tên tab của file Google Sheets có sẵn (vd `13b. Task`); thêm 1 test (34 test).

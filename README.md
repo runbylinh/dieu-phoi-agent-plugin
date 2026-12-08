@@ -42,6 +42,7 @@ Mở phiên Claude Code **mới** trong thư mục làm việc của dự án, g
 | `/dieu-phoi:cap-nhat-ke-hoach` | Replanning (dời hạn, đổi người, tạm dừng…) |
 | `/dieu-phoi:nhan-bao-cao` | Nhận dữ liệu từ Agent Research/Content/Ads |
 | `/dieu-phoi:duyet` | Duyệt/từ chối đề xuất |
+| `/dieu-phoi:giao-agent` | Gợi ý Task nào giao cho Agent nào (Research, Content, Ads, Thiết kế, Video), soạn phiếu giao việc có Brief lấy từ Task; chạy hộ chỉ khi được phép đúng Task đó |
 | `/dieu-phoi:cai-tien` | Quyết định cải tiến đã duyệt → Task hành động + Task đánh giá lại KPI (Buổi 6) |
 | `/dieu-phoi:xuat-du-lieu` | Bảng phẳng chỉ đọc cho Dashboard Marketing (Buổi 6) |
 
@@ -92,7 +93,7 @@ python3 -m unittest discover -s tests -v
 ## Cấu trúc
 ```
 .claude-plugin/   plugin.json, marketplace.json
-skills/           14 lệnh /dieu-phoi:*
+skills/           15 lệnh /dieu-phoi:*
 scripts/dp.py     lõi dữ liệu (Python stdlib)
 references/       quy-tac, phoi-hop, google-sheets, buoi-6
 templates/        demo/rbl-watch, lich-bao-cao.md, mau-goi-bao-cao.json
